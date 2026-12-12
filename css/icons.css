@@ -1,3 +1,6 @@
+/* Make the HTML hidden attribute always win over display rules (cart empty state, checkout form, etc.) */
+[hidden] { display: none !important; }
+
 /* SVG icons and real-photo helpers (no emojis) */
 .ico { width: 1.2em; height: 1.2em; display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
 .logo__flame { color: var(--primary); display: inline-flex; }
