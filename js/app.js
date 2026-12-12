@@ -7,10 +7,13 @@
   const money = (n) => `${fa(n)} تومان`;
   const CART_KEY = "shoaleh:cart";
   const FAV_KEY = "shoaleh:favs";
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   const ICON = {
     star: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>',
-    heart: (on) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" d="M12 20.5s-7.5-4.6-9.4-9.1C1.2 8.2 3.2 4.8 6.7 4.8c2 0 3.4 1.1 4.3 2.5.9-1.4 2.3-2.5 4.3-2.5 3.5 0 5.5 3.4 4.1 6.6-1.9 4.5-7.4 9.1-7.4 9.1z"/></svg>`
+    heart: (on) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" d="M12 20.5s-7.5-4.6-9.4-9.1C1.2 8.2 3.2 4.8 6.7 4.8c2 0 3.4 1.1 4.3 2.5.9-1.4 2.3-2.5 4.3-2.5 3.5 0 5.5 3.4 4.1 6.6-1.9 4.5-7.4 9.1-7.4 9.1z"/></svg>`,
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
   };
 
   const state = {
@@ -52,15 +55,16 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    toggle.addEventListener("click", () => {
-      const open = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!open));
-      nav.classList.toggle("is-open", !open);
+    const setOpen = (open) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      nav.classList.toggle("is-open", open);
+    };
+    toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+    $$("a", nav).forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("click", (e) => {
+      if (nav.classList.contains("is-open") && !nav.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
     });
-    $$("a", nav).forEach((a) => a.addEventListener("click", () => {
-      toggle.setAttribute("aria-expanded", "false");
-      nav.classList.remove("is-open");
-    }));
+    window.addEventListener("resize", () => { if (window.innerWidth > 960) setOpen(false); });
 
     const links = $$("a", nav);
     const spy = new IntersectionObserver((entries) => {
@@ -70,6 +74,34 @@
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
     $$("main section[id]").forEach((s) => spy.observe(s));
+  }
+
+  // ---------- Food gallery strip (real photos, infinite loop) ----------
+  function initMarquee() {
+    const hero = $(".hero");
+    if (!hero) return;
+    const items = MENU.map((m) => `<figure class="marquee__item"><img src="${m.img}" alt="" loading="lazy" decoding="async" /><span>${m.name}</span></figure>`).join("");
+    const strip = document.createElement("section");
+    strip.className = "marquee";
+    strip.setAttribute("aria-hidden", "true");
+    strip.innerHTML = `<div class="marquee__track">${items}${items}</div>`;
+    hero.after(strip);
+  }
+
+  // ---------- Hero parallax ----------
+  function initParallax() {
+    if (!canHover || reduceMotion) return;
+    const media = $(".hero__media");
+    if (!media) return;
+    media.addEventListener("pointermove", (e) => {
+      const r = media.getBoundingClientRect();
+      media.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      media.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    });
+    media.addEventListener("pointerleave", () => {
+      media.style.setProperty("--px", 0);
+      media.style.setProperty("--py", 0);
+    });
   }
 
   // ---------- Menu ----------
@@ -86,7 +118,7 @@
 
     $("#menuEmpty").hidden = items.length > 0;
     $("#menuGrid").innerHTML = items.map((m, i) => `
-      <article class="food-card" style="animation-delay:${i * 50}ms">
+      <article class="food-card" style="animation-delay:${i * 60}ms">
         <div class="food-card__media">
           ${imgTag(m)}
           ${m.tag ? `<span class="food-card__tag">${m.tag}</span>` : ""}
@@ -124,10 +156,33 @@
     }).join("");
   }
 
+  // 3D tilt on menu cards (mouse only)
+  function initTilt() {
+    if (!canHover || reduceMotion) return;
+    const grid = $("#menuGrid");
+    grid.addEventListener("pointermove", (e) => {
+      const card = e.target.closest(".food-card");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty("--ry", `${(x * 8).toFixed(2)}deg`);
+      card.style.setProperty("--rx", `${(-y * 8).toFixed(2)}deg`);
+    });
+    grid.addEventListener("pointerout", (e) => {
+      const card = e.target.closest(".food-card");
+      if (card && !card.contains(e.relatedTarget)) {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      }
+    });
+  }
+
   function initMenu() {
     renderTabs();
     renderMenu();
     renderCombos();
+    initTilt();
 
     $("#tabs").addEventListener("click", (e) => {
       const tab = e.target.closest(".tab");
@@ -135,6 +190,8 @@
       state.category = tab.dataset.cat;
       renderTabs();
       renderMenu();
+      const active = $(`.tab[data-cat="${state.category}"]`);
+      if (active) active.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     });
     let t;
     $("#search").addEventListener("input", (e) => {
@@ -146,6 +203,10 @@
       const add = e.target.closest("[data-add]");
       if (add) {
         const id = isNaN(add.dataset.add) ? add.dataset.add : Number(add.dataset.add);
+        flyToCart(add);
+        add.classList.remove("is-added");
+        void add.offsetWidth;
+        add.classList.add("is-added");
         addToCart(id);
       }
       const fav = e.target.closest("[data-fav]");
@@ -159,6 +220,81 @@
     });
   }
 
+  // ---------- Effects ----------
+  function flyToCart(source) {
+    if (reduceMotion) return;
+    const card = source.closest(".food-card, .combo");
+    const img = card && card.querySelector("img");
+    const cart = $("#cartOpen");
+    if (!img || !cart) return;
+    const a = img.getBoundingClientRect();
+    const b = cart.getBoundingClientRect();
+    const size = Math.min(90, a.width);
+    const clone = img.cloneNode();
+    clone.className = "fly-img";
+    clone.removeAttribute("loading");
+    clone.alt = "";
+    Object.assign(clone.style, {
+      width: `${size}px`, height: `${size}px`,
+      left: `${a.left + a.width / 2 - size / 2}px`, top: `${a.top + a.height / 2 - size / 2}px`
+    });
+    document.body.append(clone);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+    const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      clone.style.transform = `translate(${dx}px, ${dy}px) scale(0.2)`;
+      clone.style.opacity = "0.6";
+    }));
+    const done = () => clone.remove();
+    clone.addEventListener("transitionend", done, { once: true });
+    setTimeout(done, 1000);
+  }
+
+  function initRipple() {
+    if (reduceMotion) return;
+    document.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest(".btn, .add-btn");
+      if (!b) return;
+      const r = b.getBoundingClientRect();
+      const s = Math.max(r.width, r.height);
+      const span = document.createElement("span");
+      span.className = "ripple";
+      span.style.width = span.style.height = `${s}px`;
+      span.style.left = `${e.clientX - r.left - s / 2}px`;
+      span.style.top = `${e.clientY - r.top - s / 2}px`;
+      b.append(span);
+      span.addEventListener("animationend", () => span.remove());
+    });
+  }
+
+  function initScrollUi() {
+    const bar = document.createElement("div");
+    bar.className = "progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.prepend(bar);
+
+    const top = document.createElement("button");
+    top.type = "button";
+    top.className = "to-top";
+    top.setAttribute("aria-label", "بازگشت به بالا");
+    top.innerHTML = ICON.up;
+    document.body.append(top);
+    top.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
+
+    let ticking = false;
+    const update = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      bar.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
+      top.classList.toggle("is-visible", h.scrollTop > 600);
+      ticking = false;
+    };
+    window.addEventListener("scroll", () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  }
+
   // ---------- Cart ----------
   function addToCart(id) {
     const line = state.cart.find((l) => l.id === id);
@@ -166,9 +302,11 @@
     persist();
     renderCart();
     const btn = $("#cartOpen");
-    btn.classList.remove("bump");
-    void btn.offsetWidth;
-    btn.classList.add("bump");
+    setTimeout(() => {
+      btn.classList.remove("bump");
+      void btn.offsetWidth;
+      btn.classList.add("bump");
+    }, reduceMotion ? 0 : 650);
     toast(`«${findItem(id).name}» به سبد اضافه شد`);
   }
 
@@ -221,8 +359,15 @@
   function initCart() {
     const drawer = $("#cartDrawer");
     const overlay = $("#overlay");
-    const open = () => { drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false"); overlay.hidden = false; $("#cartClose").focus(); };
-    const close = () => { drawer.classList.remove("is-open"); drawer.setAttribute("aria-hidden", "true"); overlay.hidden = true; };
+    const open = () => {
+      drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false"); overlay.hidden = false;
+      document.body.style.overflow = "hidden";
+      $("#cartClose").focus();
+    };
+    const close = () => {
+      drawer.classList.remove("is-open"); drawer.setAttribute("aria-hidden", "true"); overlay.hidden = true;
+      document.body.style.overflow = "";
+    };
 
     $("#cartOpen").addEventListener("click", open);
     $("#cartClose").addEventListener("click", close);
@@ -281,7 +426,7 @@
     });
   }
 
-  // ---------- Reviews slider ----------
+  // ---------- Reviews slider (with swipe on touch) ----------
   function initSlider() {
     const track = $("#sliderTrack");
     const dots = $("#sliderDots");
@@ -304,8 +449,18 @@
     };
     const auto = () => { clearInterval(timer); timer = setInterval(() => go(index + 1), 5000); };
     dots.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { go(Number(b.dataset.i)); auto(); } });
-    track.parentElement.addEventListener("mouseenter", () => clearInterval(timer));
-    track.parentElement.addEventListener("mouseleave", auto);
+    const slider = track.parentElement;
+    slider.addEventListener("mouseenter", () => clearInterval(timer));
+    slider.addEventListener("mouseleave", auto);
+
+    let startX = null;
+    slider.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    slider.addEventListener("touchend", (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) { go(index + (dx > 0 ? 1 : -1)); auto(); }
+      startX = null;
+    });
     go(0);
     auto();
   }
@@ -316,8 +471,12 @@
       entries.forEach((en) => {
         if (en.isIntersecting) { en.target.classList.add("is-visible"); io.unobserve(en.target); }
       });
-    }, { threshold: 0.15 });
-    $$(".reveal").forEach((el) => io.observe(el));
+    }, { threshold: 0.12 });
+    $$(".reveal").forEach((el) => {
+      const siblings = [...el.parentElement.children].filter((c) => c.classList.contains("reveal"));
+      el.style.setProperty("--d", `${Math.min(siblings.indexOf(el), 5) * 100}ms`);
+      io.observe(el);
+    });
   }
 
   function initCounters() {
@@ -366,6 +525,8 @@
   }
 
   initHeader();
+  initMarquee();
+  initParallax();
   initMenu();
   initCart();
   initCheckout();
@@ -374,4 +535,6 @@
   initCounters();
   initOpenStatus();
   initNewsletter();
+  initRipple();
+  initScrollUi();
 })();
