@@ -1,0 +1,23 @@
+/* SVG icons and real-photo helpers (no emojis) */
+.ico { width: 1.2em; height: 1.2em; display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
+.logo__flame { color: var(--primary); display: inline-flex; }
+.logo__flame .ico { width: 30px; height: 30px; }
+.cart-btn { display: grid; place-items: center; color: var(--text); }
+.cart-btn .ico { width: 22px; height: 22px; }
+.food-card__fav { display: grid; place-items: center; color: #e11d48; }
+.food-card__fav .ico { width: 18px; height: 18px; }
+.rating { display: inline-flex; align-items: center; gap: 4px; }
+.rating .ico { color: var(--accent); width: 16px; height: 16px; }
+.star-line { display: inline-flex; align-items: center; gap: 6px; }
+.star-line .ico { color: var(--accent); }
+.floating-card--bottom { flex-direction: row; align-items: center; gap: 10px; }
+.floating-card__thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+.floating-card__text { display: flex; flex-direction: column; }
+.step__icon { color: var(--primary); }
+.step__icon .ico { width: 34px; height: 34px; }
+.contact__list li { display: flex; align-items: center; gap: 10px; }
+.contact__list .ico { color: var(--primary); }
+.open-status::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; margin-inline-end: 8px; vertical-align: middle; }
+.cart-empty img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; margin: 0 auto 12px; box-shadow: var(--shadow); }
+.success__icon { width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 50%; background: #dcfce7; color: #16a34a; display: grid; place-items: center; }
+.success__icon .ico { width: 38px; height: 38px; }

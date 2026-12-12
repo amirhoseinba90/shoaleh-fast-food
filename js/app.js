@@ -8,6 +8,11 @@
   const CART_KEY = "shoaleh:cart";
   const FAV_KEY = "shoaleh:favs";
 
+  const ICON = {
+    star: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>',
+    heart: (on) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" d="M12 20.5s-7.5-4.6-9.4-9.1C1.2 8.2 3.2 4.8 6.7 4.8c2 0 3.4 1.1 4.3 2.5.9-1.4 2.3-2.5 4.3-2.5 3.5 0 5.5 3.4 4.1 6.6-1.9 4.5-7.4 9.1-7.4 9.1z"/></svg>`
+  };
+
   const state = {
     category: "all",
     search: "",
@@ -24,21 +29,10 @@
   }
   const findItem = (id) => MENU.find((m) => m.id === id) || COMBOS.find((c) => c.id === id);
 
-  // Image with graceful emoji fallback
+  // Real photos stored in the repo (assets/images)
   function imgTag(item, cls = "") {
-    return `<img src="${item.img}" alt="${item.name}" loading="lazy" class="${cls}" data-emoji="${item.emoji}" />`;
+    return `<img src="${item.img}" alt="${item.name}" loading="lazy" decoding="async" class="${cls}" />`;
   }
-  document.addEventListener("error", (e) => {
-    const img = e.target;
-    if (img.tagName !== "IMG" || img.dataset.failed) return;
-    img.dataset.failed = "1";
-    const fb = document.createElement("div");
-    fb.className = "img-fallback";
-    fb.textContent = img.dataset.emoji || "🍔";
-    fb.setAttribute("role", "img");
-    fb.setAttribute("aria-label", img.alt);
-    img.replaceWith(fb);
-  }, true);
 
   let toastTimer;
   function toast(msg) {
@@ -68,7 +62,6 @@
       nav.classList.remove("is-open");
     }));
 
-    // Active link on scroll
     const links = $$("a", nav);
     const spy = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -82,9 +75,7 @@
   // ---------- Menu ----------
   function renderTabs() {
     $("#tabs").innerHTML = CATEGORIES.map((c) => `
-      <button class="tab" role="tab" type="button" data-cat="${c.id}" aria-selected="${c.id === state.category}">
-        ${c.icon} ${c.label}
-      </button>`).join("");
+      <button class="tab" role="tab" type="button" data-cat="${c.id}" aria-selected="${c.id === state.category}">${c.label}</button>`).join("");
   }
 
   function renderMenu() {
@@ -99,12 +90,12 @@
         <div class="food-card__media">
           ${imgTag(m)}
           ${m.tag ? `<span class="food-card__tag">${m.tag}</span>` : ""}
-          <button class="food-card__fav" type="button" data-fav="${m.id}" aria-pressed="${state.favs.has(m.id)}" aria-label="افزودن ${m.name} به علاقه‌مندی‌ها">
-            ${state.favs.has(m.id) ? "❤️" : "🤍"}
+          <button class="food-card__fav" type="button" data-fav="${m.id}" aria-pressed="${state.favs.has(m.id)}" aria-label="افزودن ${m.name} به علاقهمندیها">
+            ${ICON.heart(state.favs.has(m.id))}
           </button>
         </div>
         <div class="food-card__body">
-          <div class="food-card__title"><h3>${m.name}</h3><span class="rating">⭐ ${fa(m.rating)}</span></div>
+          <div class="food-card__title"><h3>${m.name}</h3><span class="rating">${ICON.star} ${fa(m.rating)}</span></div>
           <p class="food-card__desc">${m.desc}</p>
           <div class="food-card__foot">
             <span class="price">${fa(m.price)} <small>تومان</small></span>
@@ -162,7 +153,7 @@
         const id = Number(fav.dataset.fav);
         state.favs.has(id) ? state.favs.delete(id) : state.favs.add(id);
         persist();
-        fav.textContent = state.favs.has(id) ? "❤️" : "🤍";
+        fav.innerHTML = ICON.heart(state.favs.has(id));
         fav.setAttribute("aria-pressed", String(state.favs.has(id)));
       }
     });
@@ -197,6 +188,7 @@
   }
 
   function renderCart() {
+    state.cart = state.cart.filter((l) => findItem(l.id));
     const count = state.cart.reduce((s, l) => s + l.qty, 0);
     $("#cartCount").textContent = fa(count);
     const empty = state.cart.length === 0;
@@ -220,7 +212,7 @@
 
     const { subtotal, delivery, total } = totals();
     $("#cartSubtotal").textContent = money(subtotal);
-    $("#cartDelivery").textContent = delivery ? money(delivery) : "رایگان 🎉";
+    $("#cartDelivery").textContent = delivery ? money(delivery) : "رایگان";
     $("#cartTotal").textContent = money(total);
     const remain = SETTINGS.freeDeliveryFrom - subtotal;
     $("#freeHint").textContent = remain > 0 ? `${money(remain)} دیگر تا ارسال رایگان` : "";
@@ -268,7 +260,7 @@
 
       if ((data.name || "").trim().length < 3) errors.push(["name", "نام را کامل وارد کنید."]);
       if (!/^09\d{9}$/.test((data.phone || "").trim())) errors.push(["phone", "شماره موبایل معتبر نیست."]);
-      if ((data.address || "").trim().length < 10) errors.push(["address", "آدرس را دقیق‌تر بنویسید."]);
+      if ((data.address || "").trim().length < 10) errors.push(["address", "آدرس را دقیقتر بنویسید."]);
 
       if (errors.length) {
         errors.forEach(([n]) => form.elements[n].classList.add("is-invalid"));
@@ -354,7 +346,7 @@
     const { openHour, closeHour } = SETTINGS;
     const open = closeHour < openHour ? (h >= openHour || h < closeHour) : (h >= openHour && h < closeHour);
     const el = $("#openStatus");
-    el.textContent = open ? "🟢 الان باز هستیم و سفارش می‌گیریم" : "🔴 الان بسته‌ایم — از ساعت ۱۱ صبح در خدمتیم";
+    el.textContent = open ? "الان باز هستیم و سفارش میگیریم" : "الان بستهایم — از ساعت ۱۱ صبح در خدمتیم";
     el.classList.add(open ? "is-open" : "is-closed");
   }
 
@@ -364,11 +356,11 @@
       const email = $("#newsletterEmail");
       const msg = $("#newsletterMsg");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
-        msg.textContent = "⚠️ لطفاً یک ایمیل معتبر وارد کنید.";
+        msg.textContent = "لطفاً یک ایمیل معتبر وارد کنید.";
         email.focus();
         return;
       }
-      msg.textContent = "🎉 کد تخفیف SHOALEH20 برای شما ارسال شد!";
+      msg.textContent = "کد تخفیف SHOALEH20 برای شما ارسال شد!";
       e.target.reset();
     });
   }
