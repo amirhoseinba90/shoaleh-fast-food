@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="فست‌فود شعله | برگر، پیتزا، سوخاری و نوشیدنی با ارسال سریع" />
+  <title>فست‌فود شعله | طعم آتشین، ارسال سریع</title>
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#menu">رفتن به منو</a>
+
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="#" class="logo" aria-label="فست‌فود شعله">
+        <span class="logo__flame" aria-hidden="true">🔥</span>
+        <span>شعله</span>
+      </a>
+      <nav class="nav" id="nav" aria-label="منوی اصلی">
+        <a href="#menu">منو</a>
+        <a href="#combos">پیشنهاد ویژه</a>
+        <a href="#how">نحوه سفارش</a>
+        <a href="#reviews">نظرات</a>
+        <a href="#contact">تماس</a>
+      </nav>
+      <div class="header__actions">
+        <button class="cart-btn" id="cartOpen" type="button" aria-label="سبد خرید">
+          🛒 <span class="cart-btn__count" id="cartCount">۰</span>
+        </button>
+        <button class="burger" id="navToggle" type="button" aria-label="باز کردن منو" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero__inner">
+        <div class="hero__content reveal">
+          <span class="badge">🚀 ارسال زیر ۳۰ دقیقه</span>
+          <h1>طعم <span class="text-accent">آتشین</span><br />در کمتر از نیم ساعت</h1>
+          <p>برگرهای گریل‌شده با گوشت تازه، پیتزای تنوری و سوخاری ترد. همه با مواد اولیه درجه یک، داغ داغ دم در خانه شما.</p>
+          <div class="hero__cta">
+            <a href="#menu" class="btn btn--primary">سفارش آنلاین</a>
+            <a href="#combos" class="btn btn--ghost">منوی ویژه</a>
+          </div>
+          <ul class="stats">
+            <li><strong data-count="12000">۰</strong><span>سفارش موفق</span></li>
+            <li><strong data-count="4.9" data-decimal="1">۰</strong><span>امتیاز مشتریان</span></li>
+            <li><strong data-count="25">۰</strong><span>دقیقه میانگین ارسال</span></li>
+          </ul>
+        </div>
+        <div class="hero__media reveal">
+          <div class="hero__blob" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80" alt="برگر کلاسیک شعله" class="hero__img" width="560" height="560" />
+          <div class="floating-card floating-card--top">⭐ ۴٫۹ <small>از ۳۲۰۰ نظر</small></div>
+          <div class="floating-card floating-card--bottom">🍔 پرفروش‌ترین <small>برگر کلاسیک</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="menu">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">منوی ما</span>
+          <h2>امروز هوس چی کردی؟</h2>
+        </div>
+        <div class="menu-tools reveal">
+          <div class="tabs" role="tablist" id="tabs" aria-label="دسته‌بندی منو"></div>
+          <input type="search" id="search" class="search" placeholder="جستجو در منو..." aria-label="جستجو در منو" />
+        </div>
+        <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+        <p class="empty" id="menuEmpty" hidden>موردی پیدا نشد 😕</p>
+      </div>
+    </section>
+
+    <section class="section section--dark" id="combos">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">پیشنهاد ویژه</span>
+          <h2>کمبوهای اقتصادی شعله</h2>
+        </div>
+        <div class="combo-grid" id="comboGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">ساده و سریع</span>
+          <h2>سفارش در سه قدم</h2>
+        </div>
+        <ol class="steps">
+          <li class="step reveal"><span class="step__icon">📱</span><h3>انتخاب غذا</h3><p>از منو غذای دلخواهت را به سبد اضافه کن.</p></li>
+          <li class="step reveal"><span class="step__icon">💳</span><h3>ثبت سفارش</h3><p>آدرس را وارد کن و پرداخت را انجام بده.</p></li>
+          <li class="step reveal"><span class="step__icon">🛵</span><h3>تحویل داغ</h3><p>پیک ما در کمتر از ۳۰ دقیقه دم در است.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="reviews">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">نظرات مشتریان</span>
+          <h2>بقیه درباره ما چی میگن؟</h2>
+        </div>
+        <div class="slider reveal">
+          <div class="slider__track" id="sliderTrack"></div>
+          <div class="slider__dots" id="sliderDots" role="tablist" aria-label="انتخاب نظر"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container contact">
+        <div class="contact__info reveal">
+          <span class="eyebrow">تماس با ما</span>
+          <h2>همیشه در دسترسیم</h2>
+          <ul class="contact__list">
+            <li>📍 تهران، خیابان ولیعصر، نرسیده به پارک ملت</li>
+            <li>📞 ۰۲۱-۱۲۳۴۵۶۷۸</li>
+            <li>🕒 هر روز از ۱۱ صبح تا ۱ بامداد</li>
+          </ul>
+          <p class="open-status" id="openStatus"></p>
+        </div>
+        <form class="newsletter reveal" id="newsletter" novalidate>
+          <h3>کد تخفیف ۲۰٪ اولین سفارش</h3>
+          <p>ایمیلت را وارد کن تا کد تخفیف برایت ارسال شود.</p>
+          <div class="newsletter__row">
+            <input type="email" id="newsletterEmail" placeholder="example@mail.com" aria-label="ایمیل" required dir="ltr" />
+            <button class="btn btn--primary" type="submit">دریافت کد</button>
+          </div>
+          <p class="form-msg" id="newsletterMsg" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© فست‌فود شعله — پروژه تمرینی ساخته شده با HTML، CSS و JavaScript</p>
+      <p class="footer__credit">تصاویر از <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p>
+    </div>
+  </footer>
+
+  <!-- Cart drawer -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="cartDrawer" aria-label="سبد خرید" aria-hidden="true">
+    <div class="drawer__head">
+      <h2>سبد خرید</h2>
+      <button class="icon-btn" id="cartClose" type="button" aria-label="بستن سبد">✕</button>
+    </div>
+    <ul class="cart-list" id="cartList"></ul>
+    <div class="cart-empty" id="cartEmpty">
+      <span>🍟</span>
+      <p>سبد خریدت خالیه!</p>
+    </div>
+    <div class="drawer__foot" id="cartFoot">
+      <div class="row"><span>جمع سفارش</span><span id="cartSubtotal">۰</span></div>
+      <div class="row"><span>هزینه ارسال</span><span id="cartDelivery">۰</span></div>
+      <p class="free-hint" id="freeHint"></p>
+      <div class="row row--total"><span>مبلغ نهایی</span><span id="cartTotal">۰</span></div>
+      <button class="btn btn--primary btn--block" id="checkoutBtn" type="button">ادامه و ثبت سفارش</button>
+    </div>
+  </aside>
+
+  <!-- Checkout modal -->
+  <dialog class="modal" id="checkoutModal" aria-labelledby="checkoutTitle">
+    <form class="modal__body" id="checkoutForm" method="dialog" novalidate>
+      <div class="modal__head">
+        <h2 id="checkoutTitle">اطلاعات ارسال</h2>
+        <button class="icon-btn" type="button" id="modalClose" aria-label="بستن">✕</button>
+      </div>
+      <label class="field"><span>نام و نام خانوادگی</span><input type="text" name="name" required minlength="3" /></label>
+      <label class="field"><span>شماره موبایل</span><input type="tel" name="phone" required placeholder="09123456789" dir="ltr" /></label>
+      <label class="field"><span>آدرس</span><textarea name="address" rows="3" required minlength="10"></textarea></label>
+      <fieldset class="pay">
+        <legend>روش پرداخت</legend>
+        <label><input type="radio" name="pay" value="online" checked /> <span>💳 آنلاین</span></label>
+        <label><input type="radio" name="pay" value="cash" /> <span>💵 در محل</span></label>
+      </fieldset>
+      <p class="form-msg form-msg--error" id="checkoutError" role="alert"></p>
+      <button class="btn btn--primary btn--block" type="submit">پرداخت <span id="modalTotal"></span></button>
+    </form>
+    <div class="success" id="successView" hidden>
+      <span class="success__icon">✅</span>
+      <h2>سفارشت ثبت شد!</h2>
+      <p>کد پیگیری: <strong id="trackingCode"></strong></p>
+      <p>زمان تقریبی تحویل: <strong id="etaText"></strong></p>
+      <button class="btn btn--primary" type="button" id="successClose">باشه، ممنون</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
