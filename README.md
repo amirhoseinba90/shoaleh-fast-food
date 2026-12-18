@@ -62,4 +62,4 @@ This is a front-end practice project. Orders and payments are simulated, and no 
 
 ## 👨‍💻 Author
 
-**Amirhosein Bagheri**
+**Amirhosein Baghjari**
